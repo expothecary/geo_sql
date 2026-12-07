@@ -596,6 +596,19 @@ defmodule GeoSQL.PostGIS do
     quote do: fragment("ST_SwapOrdinates(?, ?)", unquote(geometry), unquote(ordinates))
   end
 
+  @spec transform(geometry :: GeoSQL.geometry_input(), from_proj :: String.t(), srid :: pos_integer()) :: GeoSQL.fragment()
+  @doc group: "Affine Transforms"
+  defmacro transform(geometry, from_proj, to_srid)
+           when is_number(to_srid) do
+    quote do: fragment("ST_Transform(?, ?, ?)", unquote(geometry), unquote(from_proj), unquote(to_srid))
+  end
+
+  @spec transform(geometry :: GeoSQL.geometry_input(), from_proj :: String.t(), to_proj :: String.t()) :: GeoSQL.fragment()
+  @doc group: "Affine Transforms"
+  defmacro transform(geometry, from_proj, to_proj) do
+    quote do: fragment("ST_Transform(?, ?, ?)", unquote(geometry), unquote(from_proj), unquote(to_proj))
+  end
+
   @spec trans_scale(
           GeoSQL.geometry_input(),
           translate_x :: number,

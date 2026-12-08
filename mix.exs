@@ -30,7 +30,7 @@ defmodule GeoSQL.Mixfile do
 
   defp deps do
     [
-      {:ecto, "~> 3.13"},
+      {:ecto, "~> 3.15"},
       {:ecto_sql, "~> 3.0"},
       {:geometry, "~> 1.2"},
       {:postgrex, ">= 0.0.0"},

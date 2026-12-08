@@ -997,6 +997,29 @@ defmodule GeoSQL.PostGISFunctions.Test do
     end
   end
 
+
+  describe "PostGIS: transform" do
+    test "changes the coordinates of a geometry from a proj4 string to an srid" do
+      geom = Fixtures.multipolygon()
+      PostGISRepo.insert(%LocationMulti{name: "multipolygon", geom: geom})
+
+      query = from(l in LocationMulti, select: PostGIS.transform(l.geom, "+proj=longlat +datum=WGS84 +no_defs +type=crs", 3452))
+      result = PostGISRepo.one(query)
+
+      assert result.srid == 3452
+    end
+
+    test "changes the coordinates of a geometry from one proj4 string to another resulting in 0 srid" do
+      geom = Fixtures.multipolygon()
+      PostGISRepo.insert(%LocationMulti{name: "multipolygon", geom: geom})
+
+      query = from(l in LocationMulti, select: PostGIS.transform(l.geom, "+proj=longlat +datum=WGS84 +no_defs +type=crs", "+proj=lcc +lat_0=28.5 +lon_0=-91.3333333333333 +lat_1=30.7 +lat_2=29.3 +x_0=999999.999989839 +y_0=0 +ellps=GRS80 +datum=NAD83 +units=us-ft +no_defs +type=crs"))
+      result = PostGISRepo.one(query)
+
+      assert result.srid == 0
+    end
+  end
+
   describe "PostGIS: trans_scale" do
     test "swaps a point around" do
       geom = Fixtures.point()
